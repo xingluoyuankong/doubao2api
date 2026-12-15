@@ -49,7 +49,7 @@ def anon_client():
 client = admin_client()
 
 # Work-task model routing, from the public menuConfV2 snapshot
-# (sources/doubaowork-client/evidence/model_table_20261113.json).
+# (2026-11-13 snapshot, refreshed 2026-12-15 from doubao.com/chat menuConfV2).
 EXPECTED_WORK_KEYS = {
     "doubao-work-auto": "9",
     "doubao-2.1-lite": "seed-lite-7b",
@@ -61,6 +61,15 @@ EXPECTED_WORK_KEYS = {
     "glm-5.3": "person-glm-5-3-261111",
     "glm-5.3-flash": "person-glm-5-3-flash-261111",
     "deepseek-v4-pro": "person-deepseek-v4-pro-ga-260813",
+    "doubao-2.2-turbo": "seed-2-2-preview",
+    "glm-5.4": "person-glm-5-4",
+    "qwen4-max": "person-qwen4-max",
+    "qwen3.8-max": "person-qwen3-8-max",
+    "qwen3.8-flash": "person-qwen3-8-flash",
+    "minimax-m4": "person-minimax-m4",
+    "step-5": "person-step-5",
+    "mimo-v2.6-pro": "person-mimo-v2-6-pro",
+    "mimo-v2.6-flash": "person-mimo-v2-6-flash",
 }
 EXPECTED_MULTIPLIERS = {
     "doubao-work-auto": None,
@@ -72,7 +81,16 @@ EXPECTED_MULTIPLIERS = {
     "kimi-k3": "1.48x",
     "glm-5.3": "0.80x",
     "glm-5.3-flash": "0.08x",
-    "deepseek-v4-pro": None,
+    "deepseek-v4-pro": "0.46x",
+    "doubao-2.2-turbo": "0.05x",
+    "glm-5.4": "0.80x",
+    "qwen4-max": "0.47x",
+    "qwen3.8-max": "0.74x",
+    "qwen3.8-flash": "0.05x",
+    "minimax-m4": "0.38x",
+    "step-5": "0.38x",
+    "mimo-v2.6-pro": "0.07x",
+    "mimo-v2.6-flash": "0.03x",
 }
 
 
@@ -133,7 +151,7 @@ def test_health_and_models_stay_public():
     assert anon.get("/health").status_code == 200
     r = anon.get("/v1/models")
     assert r.status_code == 200
-    assert len(r.json()["data"]) == 34
+    assert len(r.json()["data"]) == 43
 
 
 def test_login_wrong_password_is_generic_401():
@@ -193,7 +211,7 @@ def test_models_lists_all_routable_plus_reference():
     assert r.status_code == 200
     body = r.json()
     ids = [m["id"] for m in body["data"]]
-    assert len(ids) == len(set(ids)) == 34, ids  # 8 doubao + 16 qianwen + 10 work
+    assert len(ids) == len(set(ids)) == 43, ids  # 8 doubao + 16 qianwen + 19 work
     for must in ["doubao", "doubao-think", "doubao-expert", "doubao-image",
                  "doubao-video", "doubao-music", "qianwen-max", "Qwen3-Coder"]:
         assert must in ids
@@ -209,7 +227,7 @@ def test_models_lists_all_routable_plus_reference():
 
 
 def test_work_models_carry_hu410_routing_profiles():
-    assert len(WORK_MODELS) == 10
+    assert len(WORK_MODELS) == 19
     for entry in WORK_MODELS:
         assert entry["mode_id"] == "3" and entry["agent_mode"] == 1
         assert entry["conversation_mode"] == 1
@@ -224,9 +242,9 @@ def test_work_models_carry_hu410_routing_profiles():
     assert find_model("glm-5.3-flash")["reasoning_effort_levels"] == [3, 5, 7]
     # item_id 10001 is shared by every third-party model: it is NOT a key.
     third_party = [m for m in WORK_MODELS if m["model_item_key"].startswith("person-")]
-    assert len(third_party) == 7
+    assert len(third_party) == 15
     assert all(m["item_id"] == 10001 for m in third_party)
-    assert len({m["model_item_key"] for m in third_party}) == 7
+    assert len({m["model_item_key"] for m in third_party}) == 15
 
 
 def test_request_builder_writes_model_item_key_three_times():
