@@ -75,8 +75,9 @@
   <pre id="session-raw"></pre>
 
   <h3>1. 扫码登录</h3>
-  <p class="note">wang 流程：CSRF → scan_qrcode → 豆包 App 扫码。当前后端明确说明：骨架/部署态无浏览器时不伪造二维码。</p>
+  <p class="note">点发起后显示二维码，用豆包/抖音 App 扫码确认，页面自动轮询，成功后自动保存会话。</p>
   <button onclick="qrLogin()">发起扫码登录</button>
+  <div><img id="qr-img" alt="" style="display:none;width:220px;height:220px;margin-top:10px"></div>
   <pre id="qr-out">未发起。</pre>
 
   <h3>2. Cookie 导入</h3>
@@ -189,10 +190,24 @@ async function loadSession(){
     show('session-raw', r.body);
   }catch(e){ document.getElementById('session-state').textContent = '加载失败：' + e; }
 }
+let qrTimer = null;
 async function qrLogin(){
   show('qr-out', '发起中…');
   const r = await jfetch('/v1/session/qr-login', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'});
-  show('qr-out', 'HTTP ' + r.status + '\n' + JSON.stringify(r.body, null, 2));
+  if (r.status !== 200 || !r.body.token){ show('qr-out', 'HTTP ' + r.status + '\n' + JSON.stringify(r.body, null, 2)); return; }
+  const img = document.getElementById('qr-img');
+  img.src = 'data:image/png;base64,' + r.body.qrcode_png_base64;
+  img.style.display = 'block';
+  show('qr-out', '请用豆包/抖音 App 扫码确认，等待中…');
+  clearInterval(qrTimer);
+  qrTimer = setInterval(async () => {
+    const s = await jfetch('/v1/session/qr-status', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({token: r.body.token})});
+    show('qr-out', '扫码状态：' + s.body.status);
+    if (s.body.status === 'confirmed' || s.body.status === 'expired'){
+      clearInterval(qrTimer);
+      if (s.body.stored){ show('qr-out', '扫码登录成功，会话已保存。请点上方验证会话实测。'); loadSession(); loadHealth(); }
+    }
+  }, 2000);
 }
 async function cookieLogin(){
   const v = document.getElementById('cookie-sessionid').value.trim();

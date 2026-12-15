@@ -326,10 +326,18 @@ def test_generations_without_account_are_401():
         assert r.status_code == 401, (path, r.status_code, r.text)
 
 
-def test_qr_login_is_honestly_unavailable_in_skeleton():
+def test_qr_login_returns_qrcode(monkeypatch):
+    import qr_login
+
+    async def fake_fetch():
+        return {"token": "t", "qrcode_png_base64": "iVBORw0KGgo=",
+                "expire_time": 0, "note": "scan"}
+
+    monkeypatch.setattr(qr_login, "fetch_qrcode", fake_fetch)
     r = client.post("/v1/session/qr-login", json={})
-    assert r.status_code == 503
-    assert r.json()["code"] == "qr_login_unavailable_in_skeleton"
+    assert r.status_code == 200
+    assert r.json()["token"] == "t"
+    assert r.json()["qrcode_png_base64"]
 
 
 def test_cookie_import_stores_but_does_not_verify():

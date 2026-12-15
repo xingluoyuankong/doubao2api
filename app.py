@@ -218,12 +218,30 @@ async def qr_login(request: Request):
     err = _admin_error(request)
     if err is not None:
         return err
-    # Skeleton: no browser runtime here, so no QR can be honestly produced.
-    return JSONResponse(
-        {"status": "unavailable_in_skeleton", "code": "qr_login_unavailable_in_skeleton",
-         "message": "扫码登录需要部署态的 Playwright 浏览器（wang qr_login.py / BrowserClient 流程：CSRF → scan_qrcode → 豆包 App 扫码）。沙箱骨架无浏览器，不伪造二维码；部署后接通。",
-         "next": "部署到 AWS 后，在 /admin 打开扫码页完成登录。"},
-        status_code=503)
+    from qr_login import QrLoginError, fetch_qrcode
+    try:
+        return await fetch_qrcode()
+    except QrLoginError as exc:
+        return JSONResponse({"error": {"code": "qr_login_failed", "message": str(exc)}},
+                            status_code=502)
+
+
+@app.post("/v1/session/qr-status")
+async def qr_status(request: Request, body: Dict[str, Any]):
+    err = _admin_error(request)
+    if err is not None:
+        return err
+    token = (body or {}).get("token", "")
+    if not isinstance(token, str) or not token.strip():
+        return JSONResponse({"error": {"code": "bad_request",
+                                       "message": "需要 token 字段"}}, status_code=400)
+    from qr_login import check_qr_status
+    status, cookies = await check_qr_status(token.strip())
+    if status == "confirmed" and cookies.get("sessionid"):
+        stored = store_session(cookies)
+        return {"status": status, "stored": True, "verified": stored["verified"],
+                "note": "扫码登录已保存，未验证：调 /v1/session/verify 实测上游。"}
+    return {"status": status, "stored": False}
 
 
 @app.post("/v1/session/cookie")
