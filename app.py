@@ -148,7 +148,8 @@ async def auth_login(request: Request):
                             status_code=status)
     resp = JSONResponse({"logged_in": True, "username": "admin", "message": message})
     resp.set_cookie(COOKIE_NAME, token, max_age=SESSION_TTL_S, httponly=True,
-                    samesite="lax", path="/")
+                    samesite="lax", path="/",
+                    secure=request.headers.get("x-forwarded-proto") == "https")
     return resp
 
 
@@ -279,9 +280,14 @@ async def qr_status(request: Request, body: Dict[str, Any]):
     status, cookies = await check_qr_status(token.strip())
     if status == "confirmed" and cookies.get("sessionid"):
         stored = store_session(cookies)
-        return {"status": status, "stored": True, "verified": stored["verified"],
-                "note": "扫码登录已保存，未验证：调 /v1/session/verify 实测上游。"}
-    return {"status": status, "stored": False}
+        return {"status": status, "stored": True, "logged_in": True,
+                "verified": stored["verified"],
+                "note": "扫码登录成功，会话已保存。点「验证会话」实测上游。"}
+    if status == "confirmed":
+        return {"status": status, "stored": False, "logged_in": False,
+                "error": {"code": "confirmed_no_session",
+                          "message": "手机已确认，但上游没返回 sessionid。请重新发起扫码再扫一次；仍失败请用 Cookie 导入。"}}
+    return {"status": status, "stored": False, "logged_in": False}
 
 
 @app.post("/v1/session/cookie")

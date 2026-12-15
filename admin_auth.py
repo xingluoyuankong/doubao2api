@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import json
 import os
 import secrets
 import time
@@ -30,7 +31,30 @@ SESSION_TTL_S = 7 * 24 * 3600
 MAX_FAILS = 5
 LOCK_SECONDS = 600
 
-_sessions: Dict[str, float] = {}          # token -> expiry epoch
+def _session_file() -> str:
+    return os.environ.get("DOUBAO_ADMIN_SESSION_FILE", ".admin_sessions.json")
+
+
+def _load_sessions() -> Dict[str, float]:
+    try:
+        data = json.loads(open(_session_file(), encoding="utf-8").read())
+        now = time.time()
+        return {str(k): float(v) for k, v in data.items() if float(v) > now}
+    except Exception:
+        return {}
+
+
+def _save_sessions() -> None:
+    try:
+        path = _session_file()
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(_sessions, f)
+        os.chmod(path, 0o600)
+    except OSError:
+        pass
+
+
+_sessions: Dict[str, float] = _load_sessions()  # token -> expiry, persisted
 _failures: Dict[str, Dict[str, float]] = {}  # ip -> {"fails": n, "locked_until": ts}
 
 
@@ -82,6 +106,7 @@ def check_admin_cookie(request) -> Optional[str]:
         return None
     if expiry < time.time():
         _sessions.pop(token, None)
+        _save_sessions()
         return None
     return "admin"
 
@@ -107,10 +132,11 @@ def attempt_login(request, username: str, password: str) -> Tuple[int, str, Opti
     _reset_failures(ip)
     token = secrets.token_urlsafe(32)
     _sessions[token] = time.time() + SESSION_TTL_S
+    _save_sessions()
     return 200, "登录成功", token
 
 
 def invalidate_session(request) -> None:
     token = request.cookies.get(COOKIE_NAME, "")
-    if token:
-        _sessions.pop(token, None)
+    if token and _sessions.pop(token, None) is not None:
+        _save_sessions()

@@ -6,3 +6,6 @@ __pycache__/
 .qianwen_browser/
 .env
 *.log
+
+.admin_sessions.json
+.doubao_session.json
