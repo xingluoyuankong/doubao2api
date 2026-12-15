@@ -38,7 +38,14 @@ async def fetch_qrcode() -> Dict[str, Any]:
     data = (r.json() or {}).get("data") or {}
     if data.get("error_code") not in (0, None) or not data.get("token"):
         raise QrLoginError(f"get_qrcode failed: {data.get('description') or r.status_code}")
-    return {"token": data["token"], "qrcode_png_base64": data.get("qrcode", ""),
+    # Upstream qrcode is already a full data URI ("data:image/png;base64,...").
+    # Strip any prefix so callers get pure base64; also return a ready data URI.
+    raw = str(data.get("qrcode") or "")
+    b64 = raw.split(",", 1)[1] if raw.startswith("data:") and "," in raw else raw
+    if not b64:
+        raise QrLoginError("get_qrcode returned empty qrcode image")
+    return {"token": data["token"], "qrcode_png_base64": b64,
+            "qrcode_data_uri": "data:image/png;base64," + b64,
             "expire_time": data.get("expire_time"),
             "note": "用豆包/抖音 App 扫码并确认，扫码后前端轮询 /v1/session/qr-status。"}
 

@@ -1,248 +1,194 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>doubao2api 控制台</title>
 <style>
-  *{box-sizing:border-box}
-  body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f4f5f7;color:#222;font-size:14px;line-height:1.6}
-  header{background:#111827;color:#fff;padding:16px 20px}
-  header h1{margin:0;font-size:20px}
-  header p{margin:4px 0 0;color:#9ca3af;font-size:13px}
-  main{max-width:960px;margin:0 auto;padding:16px}
-  section{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:16px;margin-bottom:16px}
-  h2{margin:0 0 12px;font-size:16px}
-  h3{margin:16px 0 8px;font-size:14px}
-  .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;background:#f59e0b;color:#fff}
-  .badge.ok{background:#16a34a}.badge.bad{background:#dc2626}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
-  .kv{background:#f9fafb;border:1px solid #eee;border-radius:6px;padding:8px 10px}
-  .kv b{display:block;font-size:12px;color:#6b7280;font-weight:400}
-  .kv span{font-size:15px}
-  table{width:100%;border-collapse:collapse;font-size:13px}
-  th,td{border-bottom:1px solid #eee;padding:6px 8px;text-align:left;vertical-align:top}
-  th{color:#6b7280;font-weight:400}
-  code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#f3f4f6;padding:1px 4px;border-radius:4px;word-break:break-all}
-  input,select,textarea{width:100%;padding:8px;border:1px solid #d1d5db;border-radius:6px;font-size:14px;margin:4px 0 8px}
-  textarea{font-family:ui-monospace,Menlo,monospace;min-height:70px}
-  button{background:#2563eb;color:#fff;border:0;border-radius:6px;padding:8px 16px;font-size:14px;cursor:pointer;margin-right:8px}
-  button.secondary{background:#6b7280}
-  button:disabled{background:#9ca3af;cursor:not-allowed}
-  pre{background:#111827;color:#e5e7eb;padding:12px;border-radius:6px;overflow:auto;font-size:12px;white-space:pre-wrap;word-break:break-word}
-  .note{color:#6b7280;font-size:13px}
-  .warn{color:#b45309}
-  .err{color:#dc2626}
-  .ok{color:#16a34a}
-  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-  label{font-weight:600}
-</style>
-</head>
-<body>
-<header>
-  <h1>doubao2api 控制台</h1>
-  <p>豆包 + 通义千问网页端反代整合版 · 上游 Hu410 协议 POST /chat/completion · <span id="ver">v0.2.2-admin-auth</span> · <button class="secondary" style="background:#4b5563" onclick="logout()">登出管理员</button></p>
-</header>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f4f5f7;color:#222;font-size:14px}
+header{background:#111827;color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+header h1{margin:0;font-size:19px}header .sub{color:#9ca3af;font-size:12px}
+nav{display:flex;gap:6px;padding:10px 16px 0;max-width:1060px;margin:0 auto;flex-wrap:wrap}
+nav button{background:#e5e7eb;color:#374151}nav button.on{background:#2563eb;color:#fff}
+main{max-width:1060px;margin:0 auto;padding:14px 16px 30px}
+section{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:16px;margin-bottom:14px}
+h2{margin:0 0 12px;font-size:16px}h3{margin:16px 0 8px;font-size:14px}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;background:#f59e0b;color:#fff}
+.badge.ok{background:#16a34a}.badge.bad{background:#dc2626}.badge.gray{background:#6b7280}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.kv{background:#f9fafb;border:1px solid #eee;border-radius:8px;padding:10px}.kv b{display:block;font-size:12px;color:#6b7280;font-weight:400}.kv span{font-size:17px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px solid #eee;padding:6px 8px;text-align:left}
+th{color:#6b7280;font-weight:400}code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#f3f4f6;padding:1px 4px;border-radius:4px;word-break:break-all}
+input,select,textarea{width:100%;padding:8px;border:1px solid #d1d5db;border-radius:6px;font-size:14px;margin:4px 0 8px}
+textarea{font-family:ui-monospace,Menlo,monospace;min-height:64px}
+button{background:#2563eb;color:#fff;border:0;border-radius:6px;padding:8px 15px;font-size:14px;cursor:pointer;margin-right:8px}
+button.secondary{background:#6b7280}button.small{padding:3px 10px;font-size:12px}button:disabled{background:#9ca3af}
+pre{background:#111827;color:#e5e7eb;padding:12px;border-radius:8px;overflow:auto;font-size:12px;white-space:pre-wrap;word-break:break-word}
+.note{color:#6b7280;font-size:13px}.warn{color:#b45309}.err{color:#dc2626}.ok{color:#16a34a}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}label{font-weight:600}
+details{margin-top:8px}summary{cursor:pointer;color:#2563eb;font-size:13px}
+#qr-img{width:230px;height:230px;border:1px solid #e5e7eb;border-radius:8px;margin-top:10px;background:#fff}
+.tab{display:none}.tab.on{display:block}
+</style></head><body>
+<header><div><h1>doubao2api 控制台</h1><div class="sub">豆包 + 千问反代 · v0.4.0-panel · <span id="hdr-state">加载中…</span></div></div>
+<button class="secondary" onclick="logout()">登出管理员</button></header>
+<nav>
+<button class="on" onclick="tab(this,'t-home')">概览</button>
+<button onclick="tab(this,'t-login')">账号登录</button>
+<button onclick="tab(this,'t-models')">模型</button>
+<button onclick="tab(this,'t-chat')">聊天测试</button>
+<button onclick="tab(this,'t-logs')">请求日志</button>
+<button onclick="tab(this,'t-api')">接口一览</button>
+</nav>
 <main>
+<div class="tab on" id="t-home"><section>
+<h2>服务状态 <span id="status-badge" class="badge">加载中…</span> <button class="secondary small" onclick="loadAll()">刷新</button></h2>
+<div class="grid" id="status-grid"></div>
+<p class="note" id="home-hint"></p>
+<details><summary>原始 /health</summary><pre id="health-raw">加载中…</pre></details>
+</section></div>
 
-<section id="status-sec">
-  <h2>服务状态 <span id="status-badge" class="badge">加载中…</span> <button class="secondary" onclick="loadHealth()">刷新</button></h2>
-  <div class="grid" id="status-grid"></div>
-  <h3>原始 /health</h3>
-  <pre id="health-raw">加载中…</pre>
-</section>
+<div class="tab" id="t-login"><section>
+<h2>账号登录</h2>
+<p class="note">存会话 ≠ 已验证。只有上游真正返回 200 后 verified 才变 true。凭证不回显、不记日志。</p>
+<div class="row"><b>当前会话：</b><span id="session-state">加载中…</span>
+<button class="secondary small" onclick="loadSession()">刷新</button>
+<button class="small" onclick="verifySession()">验证会话（发一次 hi 实测）</button></div>
+<pre id="session-raw"></pre>
+<h3>1. 扫码登录（推荐）</h3>
+<p class="note">点发起后显示二维码，用豆包 / 抖音 App 扫码确认，页面自动轮询，成功后自动保存。二维码过期会自动刷新一张新的。</p>
+<button id="qr-btn" onclick="qrLogin()">发起扫码登录</button>
+<div><img id="qr-img" alt="扫码二维码" style="display:none"></div>
+<pre id="qr-out">未发起。</pre>
+<h3>2. Cookie 导入</h3>
+<label>sessionid</label>
+<input id="cookie-sessionid" type="password" placeholder="粘贴豆包 sessionid" autocomplete="off">
+<button onclick="cookieLogin()">导入 Cookie</button><pre id="cookie-out"></pre>
+<h3>3. 会话导入</h3>
+<p class="note">JSON 格式：{"cookies": {"sessionid": "..."}, "params": {}}</p>
+<textarea id="import-json" placeholder='{"cookies": {"sessionid": "..."}, "params": {}}'></textarea>
+<button onclick="importSession()">导入会话</button><pre id="import-out"></pre>
+</section></div>
 
-<section id="models-sec">
-  <h2>模型列表 <span class="note" id="models-count"></span> <button class="secondary" onclick="loadModels()">刷新</button></h2>
-  <p class="note">verified_routing=false 表示路由 key 来自公开资料、尚未经登录账号实测放行，不是已通模型。原生聊天 SSE 只有文本块，没有原生 tool_calls。</p>
-  <h3>豆包聊天</h3>
-  <table><thead><tr><th>模型</th><th>model_item_key</th><th>倍率</th><th>已验证路由</th></tr></thead><tbody id="models-doubao"></tbody></table>
-  <h3>豆包工作（工作任务模式 mode_id=3，agent_mode=1）</h3>
-  <table><thead><tr><th>模型</th><th>model_item_key</th><th>倍率</th><th>已验证路由</th></tr></thead><tbody id="models-work"></tbody></table>
-  <h3>通义千问（走 qianwen.com）</h3>
-  <table><thead><tr><th>模型</th><th>model_item_key</th><th>倍率</th><th>已验证路由</th></tr></thead><tbody id="models-qianwen"></tbody></table>
-  <h3>生成模型</h3>
-  <table><thead><tr><th>模型</th><th>model_item_key</th><th>倍率</th><th>已验证路由</th></tr></thead><tbody id="models-gen"></tbody></table>
-</section>
+<div class="tab" id="t-models"><section>
+<h2>模型列表 <span class="note" id="models-count"></span> <button class="secondary small" onclick="loadModels()">刷新</button></h2>
+<p class="note">「已验证」为否表示目录挂名、尚未经登录账号实测，不代表已通。点每行「测试」发一次最短请求实测。</p>
+<input id="model-search" placeholder="搜索模型名…" oninput="renderModels()">
+<div id="models-box">加载中…</div>
+<pre id="model-test-out" style="display:none"></pre>
+</section></div>
 
-<section id="login-sec">
-  <h2>登录</h2>
-  <p class="note">存会话 ≠ 已验证。只有上游真正返回 200 后，verified 才会变 true。会话文件 0600，凭证不回显、不记日志。</p>
-  <div class="row"><b>当前会话：</b><span id="session-state">加载中…</span>
-    <button class="secondary" onclick="loadSession()">刷新会话状态</button>
-    <button onclick="verifySession()">验证会话（POST /v1/session/verify）</button>
-  </div>
-  <pre id="session-raw"></pre>
+<div class="tab" id="t-chat"><section>
+<h2>聊天测试</h2>
+<p class="note">未登录返回 401，未验证返回 503，绝不伪造成功。错误详情可展开看原始回包。</p>
+<label>模型</label><select id="chat-model"></select>
+<label>消息</label><textarea id="chat-text">hi</textarea>
+<div class="row"><label style="font-weight:400"><input type="checkbox" id="chat-stream" style="width:auto"> 流式（SSE）</label>
+<button onclick="sendChat()">发送</button></div>
+<h3>回包</h3><pre id="chat-out">未发送。</pre>
+</section></div>
 
-  <h3>1. 扫码登录</h3>
-  <p class="note">点发起后显示二维码，用豆包/抖音 App 扫码确认，页面自动轮询，成功后自动保存会话。</p>
-  <button onclick="qrLogin()">发起扫码登录</button>
-  <div><img id="qr-img" alt="" style="display:none;width:220px;height:220px;margin-top:10px"></div>
-  <pre id="qr-out">未发起。</pre>
+<div class="tab" id="t-logs"><section>
+<h2>请求日志 <button class="secondary small" onclick="loadLogs()">刷新</button></h2>
+<p class="note">最近 200 条，只记方法、路径、状态码、耗时，不记内容与凭证。服务重启后清空。</p>
+<table><thead><tr><th>时间</th><th>方法</th><th>路径</th><th>状态</th><th>耗时</th></tr></thead><tbody id="logs-body"></tbody></table>
+</section></div>
 
-  <h3>2. Cookie 导入</h3>
-  <label>sessionid</label>
-  <input id="cookie-sessionid" type="password" placeholder="粘贴豆包 sessionid" autocomplete="off">
-  <button onclick="cookieLogin()">导入 Cookie</button>
-  <pre id="cookie-out"></pre>
-
-  <h3>3. 会话导入（已登录浏览器会话）</h3>
-  <p class="note">豆包无公开 OAuth 客户端流程，此口即该路径。JSON 格式：{"cookies": {"sessionid": "..."}, "params": {}}</p>
-  <textarea id="import-json" placeholder='{"cookies": {"sessionid": "..."}, "params": {}}'></textarea>
-  <button onclick="importSession()">导入会话</button>
-  <pre id="import-out"></pre>
-</section>
-
-<section id="chat-sec">
-  <h2>聊天测试</h2>
-  <p class="note">无账号时返回 401 not_logged_in；会话未验证时 503。绝不伪造成功。</p>
-  <label>模型</label>
-  <select id="chat-model"></select>
-  <label>消息</label>
-  <textarea id="chat-text">hi</textarea>
-  <div class="row">
-    <label style="font-weight:400"><input type="checkbox" id="chat-stream" style="width:auto"> 流式（SSE）</label>
-    <button onclick="sendChat()">发送</button>
-  </div>
-  <h3>回包</h3>
-  <pre id="chat-out">未发送。</pre>
-</section>
-
-<section>
-  <h2>接口一览</h2>
-  <table>
-    <tr><td><code>GET /health</code></td><td>服务状态（公开）</td></tr>
-    <tr><td><code>GET /v1/models</code></td><td>模型列表（34 个可路由 + reference_models，公开）</td></tr>
-    <tr><td><code>POST /auth/login</code></td><td>管理员登录（账号 admin，5 次错锁 10 分钟）</td></tr>
-    <tr><td><code>POST /auth/logout</code></td><td>管理员登出</td></tr>
-    <tr><td><code>POST /v1/chat/completions</code></td><td>聊天（OpenAI 兼容，stream 可选）</td></tr>
-    <tr><td><code>POST /v1/session/qr-login</code></td><td>扫码登录</td></tr>
-    <tr><td><code>POST /v1/session/cookie</code></td><td>Cookie 导入</td></tr>
-    <tr><td><code>POST /v1/session/import</code></td><td>会话导入</td></tr>
-    <tr><td><code>POST /v1/session/verify</code></td><td>会话验证（发一次 "hi"，真 200 才 verified）</td></tr>
-    <tr><td><code>GET /v1/session/status</code></td><td>会话状态</td></tr>
-    <tr><td><code>GET /admin</code></td><td>管理状态（只返状态，不暴露凭证）</td></tr>
-  </table>
-  <p class="note">待实测（需登录账号）：扫码登录真扫一次、verify 真 200、逐模型最短请求放行、tool call 形态最终结论、钉死 Bot ID。</p>
-</section>
-
+<div class="tab" id="t-api"><section><h2>接口一览</h2><table>
+<tr><td><code>GET /health</code></td><td>服务状态（公开）</td></tr>
+<tr><td><code>GET /v1/models</code></td><td>模型列表（公开）</td></tr>
+<tr><td><code>POST /v1/chat/completions</code></td><td>聊天（OpenAI 兼容，stream 可选）</td></tr>
+<tr><td><code>POST /v1/session/qr-login</code></td><td>扫码登录</td></tr>
+<tr><td><code>POST /v1/session/cookie</code></td><td>Cookie 导入</td></tr>
+<tr><td><code>POST /v1/session/verify</code></td><td>会话验证（真 200 才 verified）</td></tr>
+<tr><td><code>GET /api/panel/state</code></td><td>面板状态与统计</td></tr>
+<tr><td><code>GET /api/panel/logs</code></td><td>请求日志</td></tr>
+</table></section></div>
 </main>
 <script>
-const WORK_IDS = ["doubao-work-auto","doubao-2.1-lite","doubao-2.1-pro","deepseek-v4.1-flash","kimi-k3.1-pro","kimi-k3.1-pro-highspeed","kimi-k3","glm-5.3","glm-5.3-flash","deepseek-v4-pro"];
-const DOUBAO_CHAT = ["doubao","doubao-pro","doubao-think","doubao-expert","doubao-pro-chat"];
-const GEN_IDS = ["doubao-image","doubao-music","doubao-video"];
-function show(id, obj){ document.getElementById(id).textContent = typeof obj === "string" ? obj : JSON.stringify(obj, null, 2); }
-async function jfetch(url, opts){
-  const r = await fetch(url, opts);
-  if (r.status === 401){ location.href = '/'; throw new Error('未登录管理员'); }
-  const t = await r.text();
-  let body; try { body = JSON.parse(t); } catch(e){ body = t; }
-  return {status: r.status, body: body};
-}
-async function logout(){
-  await fetch('/auth/logout', {method: 'POST'});
-  location.href = '/';
-}
-function kv(k, v){ return '<div class="kv"><b>'+k+'</b><span>'+v+'</span></div>'; }
-async function loadHealth(){
-  try{
-    const r = await jfetch('/health');
-    const b = r.body || {};
-    show('health-raw', b);
-    const badge = document.getElementById('status-badge');
-    badge.textContent = b.status || ('HTTP '+r.status);
-    badge.className = 'badge ' + (b.status === 'ok' ? 'ok' : (b.status === 'not_ready' ? '' : 'bad'));
-    document.getElementById('status-grid').innerHTML =
-      kv('状态', b.status ?? '-') + kv('已登录 logged_in', String(b.logged_in ?? '-')) +
-      kv('已验证 verified', String(b.verified ?? '-')) + kv('可路由模型', String(b.models_routable ?? '-')) +
-      kv('已验证路由', String(b.routing_verified_count ?? '-')) +
-      kv('上游客户端', b.upstream_client ?? '-') + kv('通义就绪', String(b.qianwen_ready ?? '-')) +
-      kv('专家降级', String(b.expert_degraded ?? '-'));
-  }catch(e){ show('health-raw', '加载失败：' + e); }
-}
-function modelRow(m){
-  return '<tr><td><code>'+m.id+'</code></td><td><code>'+(m.model_item_key ?? '—')+'</code></td><td>'+(m.billing_multiplier ?? '—')+'</td><td>'+(m.verified_routing ? '<span class="ok">是</span>' : '<span class="warn">否</span>')+'</td></tr>';
-}
-async function loadModels(){
-  try{
-    const r = await jfetch('/v1/models');
-    const b = r.body || {};
-    const data = b.data || [];
-    document.getElementById('models-count').textContent = '共 ' + data.length + ' 个可路由模型';
-    const byId = {}; data.forEach(function(m){ byId[m.id] = m; });
-    function fill(tbodyId, ids){
-      document.getElementById(tbodyId).innerHTML = ids.filter(function(id){ return byId[id]; }).map(function(id){ return modelRow(byId[id]); }).join('') || '<tr><td colspan="4">无</td></tr>';
-    }
-    fill('models-doubao', DOUBAO_CHAT);
-    fill('models-work', WORK_IDS);
-    fill('models-qianwen', data.map(function(m){ return m.id; }).filter(function(id){ return id.indexOf('qianwen') === 0 || id.indexOf('Qwen') === 0; }));
-    fill('models-gen', GEN_IDS);
-    const sel = document.getElementById('chat-model');
-    const chatIds = data.map(function(m){ return m.id; }).filter(function(id){ return GEN_IDS.indexOf(id) < 0; });
-    sel.innerHTML = chatIds.map(function(id){ return '<option value="'+id+'">'+id+'</option>'; }).join('');
-    if (chatIds.indexOf('doubao') >= 0) sel.value = 'doubao';
-  }catch(e){ document.getElementById('models-count').textContent = '加载失败：' + e; }
-}
-async function loadSession(){
-  try{
-    const r = await jfetch('/v1/session/status');
-    document.getElementById('session-state').textContent = 'logged_in=' + r.body.logged_in + '，verified=' + r.body.verified;
-    show('session-raw', r.body);
-  }catch(e){ document.getElementById('session-state').textContent = '加载失败：' + e; }
-}
-let qrTimer = null;
-async function qrLogin(){
-  show('qr-out', '发起中…');
-  const r = await jfetch('/v1/session/qr-login', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'});
-  if (r.status !== 200 || !r.body.token){ show('qr-out', 'HTTP ' + r.status + '\n' + JSON.stringify(r.body, null, 2)); return; }
-  const img = document.getElementById('qr-img');
-  img.src = 'data:image/png;base64,' + r.body.qrcode_png_base64;
-  img.style.display = 'block';
-  show('qr-out', '请用豆包/抖音 App 扫码确认，等待中…');
-  clearInterval(qrTimer);
-  qrTimer = setInterval(async () => {
-    const s = await jfetch('/v1/session/qr-status', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({token: r.body.token})});
-    show('qr-out', '扫码状态：' + s.body.status);
-    if (s.body.status === 'confirmed' || s.body.status === 'expired'){
-      clearInterval(qrTimer);
-      if (s.body.stored){ show('qr-out', '扫码登录成功，会话已保存。请点上方验证会话实测。'); loadSession(); loadHealth(); }
-    }
-  }, 2000);
-}
-async function cookieLogin(){
-  const v = document.getElementById('cookie-sessionid').value.trim();
-  if (!v){ show('cookie-out', '请先填 sessionid。'); return; }
-  const r = await jfetch('/v1/session/cookie', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({sessionid: v})});
-  show('cookie-out', 'HTTP ' + r.status + '\n' + JSON.stringify(r.body, null, 2));
-  loadSession(); loadHealth();
-}
-async function importSession(){
-  let parsed;
-  try { parsed = JSON.parse(document.getElementById('import-json').value); }
-  catch(e){ show('import-out', 'JSON 解析失败：' + e); return; }
-  const r = await jfetch('/v1/session/import', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(parsed)});
-  show('import-out', 'HTTP ' + r.status + '\n' + JSON.stringify(r.body, null, 2));
-  loadSession(); loadHealth();
-}
-async function verifySession(){
-  show('session-raw', '验证中：向已存会话发一次 "hi"，等上游真实返回…');
-  const r = await jfetch('/v1/session/verify', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({model: 'doubao'})});
-  show('session-raw', 'HTTP ' + r.status + '\n' + JSON.stringify(r.body, null, 2));
-  loadSession(); loadHealth();
-}
-async function sendChat(){
-  const model = document.getElementById('chat-model').value;
-  const text = document.getElementById('chat-text').value.trim();
-  const stream = document.getElementById('chat-stream').checked;
-  if (!text){ show('chat-out', '请先填消息。'); return; }
-  show('chat-out', '发送中…');
-  try{
-    const r = await fetch('/v1/chat/completions', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({model: model, messages: [{role: 'user', content: text}], stream: stream})});
-    const t = await r.text();
-    show('chat-out', 'HTTP ' + r.status + '\n' + t);
-  }catch(e){ show('chat-out', '发送失败：' + e); }
-}
-loadHealth(); loadModels(); loadSession();
-</script>
-</body>
-</html>
+let MODELS=[];
+function tab(btn,id){document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');
+document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));document.getElementById(id).classList.add('on');
+if(id==='t-logs')loadLogs();}
+function show(id,o){document.getElementById(id).textContent=typeof o==='string'?o:JSON.stringify(o,null,2);}
+async function jfetch(url,opts){const r=await fetch(url,opts);if(r.status===401){location.href='/';throw new Error('未登录管理员');}
+const t=await r.text();let b;try{b=JSON.parse(t);}catch(e){b=t;}return{status:r.status,body:b};}
+async function logout(){await fetch('/auth/logout',{method:'POST'});location.href='/';}
+function kv(k,v){return '<div class="kv"><b>'+k+'</b><span>'+v+'</span></div>';}
+function yn(v){return v?'<span class="ok">是</span>':'<span class="warn">否</span>';}
+async function loadHealth(){try{const r=await jfetch('/health');const b=r.body||{};show('health-raw',b);
+const badge=document.getElementById('status-badge');
+badge.textContent=b.verified?'已验证可用':(b.logged_in?'已登录待验证':'未登录豆包账号');
+badge.className='badge '+(b.verified?'ok':'');
+document.getElementById('hdr-state').textContent=b.verified?'已验证可用':(b.logged_in?'已登录待验证':'未登录，请到「账号登录」扫码');
+document.getElementById('home-hint').textContent=b.verified?'会话已验证，可以聊天。':(b.logged_in?'会话已保存但未验证，去「账号登录」点验证会话实测。':'还没登录豆包账号：去「账号登录」点发起扫码登录，用豆包/抖音 App 扫码。');
+const s=await jfetch('/api/panel/state');const p=s.body||{};const st=p.stats||{};
+document.getElementById('status-grid').innerHTML=
+kv('已登录',yn(b.logged_in))+kv('已验证',yn(b.verified))+kv('可路由模型',b.models_routable??'-')+
+kv('已验证路由',b.routing_verified_count??'-')+kv('运行时长',Math.floor((p.uptime_s||0)/60)+' 分钟')+
+kv('总请求',st.requests??'-')+kv('错误请求',st.errors??'-')+kv('聊天成功/失败',(st.chat_ok??0)+' / '+(st.chat_err??0));
+}catch(e){show('health-raw','加载失败：'+e);}}
+const GROUPS=[['豆包聊天',['doubao','doubao-pro','doubao-think','doubao-expert','doubao-pro-chat']],
+['豆包工作',null],['通义千问',null],['生成',['doubao-image','doubao-music','doubao-video']]];
+function groupOf(m){if(GROUPS[0][1].includes(m.id))return'豆包聊天';if(GROUPS[3][1].includes(m.id))return'生成';
+if(m.id.startsWith('qianwen')||m.id.startsWith('Qwen'))return'通义千问';return'豆包工作';}
+async function loadModels(){try{const r=await jfetch('/v1/models');MODELS=(r.body||{}).data||[];
+document.getElementById('models-count').textContent='共 '+MODELS.length+' 个';
+const sel=document.getElementById('chat-model');
+sel.innerHTML=MODELS.filter(m=>groupOf(m)!=='生成').map(m=>'<option>'+m.id+'</option>').join('');
+renderModels();}catch(e){document.getElementById('models-count').textContent='加载失败：'+e;}}
+function renderModels(){const q=(document.getElementById('model-search').value||'').toLowerCase();
+let html='';for(const[g]of GROUPS){const rows=MODELS.filter(m=>groupOf(m)===g&&m.id.toLowerCase().includes(q));
+if(!rows.length)continue;html+='<h3>'+g+'（'+rows.length+'）</h3><table><thead><tr><th>模型</th><th>倍率</th><th>已验证</th><th>操作</th></tr></thead><tbody>'+
+rows.map(m=>'<tr><td><code>'+m.id+'</code></td><td>'+(m.billing_multiplier??'—')+'</td><td>'+yn(m.verified_routing)+
+'</td><td><button class="small secondary" onclick="testModel(\''+m.id+'\')">测试</button></td></tr>').join('')+'</tbody></table>';}
+document.getElementById('models-box').innerHTML=html||'<p class="note">没有匹配的模型。</p>';}
+async function testModel(id){const out=document.getElementById('model-test-out');out.style.display='block';
+out.textContent='测试 '+id+' 中…';
+try{const r=await fetch('/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json'},
+body:JSON.stringify({model:id,messages:[{role:'user',content:'hi'}],stream:false})});
+out.textContent=id+' → HTTP '+r.status+'\n'+(await r.text()).slice(0,1200);}catch(e){out.textContent=id+' 测试失败：'+e;}}
+async function loadSession(){try{const r=await jfetch('/v1/session/status');
+document.getElementById('session-state').innerHTML='已登录 '+yn(r.body.logged_in)+'，已验证 '+yn(r.body.verified);
+show('session-raw',r.body);}catch(e){document.getElementById('session-state').textContent='加载失败：'+e;}}
+let qrTimer=null,qrCount=null;
+const QR_CN={new:'等待扫码…',scanned:'已扫码，请在手机上确认',confirmed:'已确认',expired:'二维码已过期，正在自动刷新…'};
+async function qrLogin(){show('qr-out','发起中…');document.getElementById('qr-btn').disabled=true;
+try{const r=await jfetch('/v1/session/qr-login',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+if(r.status!==200||!r.body.token){show('qr-out','发起失败 HTTP '+r.status+'\n'+JSON.stringify(r.body,null,2));return;}
+const img=document.getElementById('qr-img');
+img.src=r.body.qrcode_data_uri||('data:image/png;base64,'+r.body.qrcode_png_base64);
+img.style.display='block';
+let left=r.body.expire_time?Math.max(0,r.body.expire_time-Math.floor(Date.now()/1000)):120;
+clearInterval(qrTimer);clearInterval(qrCount);
+qrCount=setInterval(()=>{left--;if(left>=0)show('qr-out','请用豆包/抖音 App 扫码确认（二维码约 '+left+' 秒后过期，过期自动刷新）');},1000);
+qrTimer=setInterval(async()=>{try{const s=await jfetch('/v1/session/qr-status',{method:'POST',
+headers:{'Content-Type':'application/json'},body:JSON.stringify({token:r.body.token})});
+const st=s.body.status;
+if(st==='confirmed'){clearInterval(qrTimer);clearInterval(qrCount);
+show('qr-out',s.body.stored?'扫码登录成功，会话已保存。请点上方「验证会话」实测。':'已确认但未保存：'+JSON.stringify(s.body));
+loadSession();loadHealth();}
+else if(st==='expired'){clearInterval(qrTimer);clearInterval(qrCount);show('qr-out',QR_CN.expired);qrLogin();}
+else show('qr-out','扫码状态：'+(QR_CN[st]||st));}catch(e){}},2000);
+}catch(e){show('qr-out','发起失败：'+e);}finally{document.getElementById('qr-btn').disabled=false;}}
+async function cookieLogin(){const v=document.getElementById('cookie-sessionid').value.trim();
+if(!v){show('cookie-out','请先填 sessionid。');return;}
+const r=await jfetch('/v1/session/cookie',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionid:v})});
+show('cookie-out','HTTP '+r.status+'\n'+JSON.stringify(r.body,null,2));loadSession();loadHealth();}
+async function importSession(){let p;try{p=JSON.parse(document.getElementById('import-json').value);}
+catch(e){show('import-out','JSON 解析失败：'+e);return;}
+const r=await jfetch('/v1/session/import',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)});
+show('import-out','HTTP '+r.status+'\n'+JSON.stringify(r.body,null,2));loadSession();loadHealth();}
+async function verifySession(){show('session-raw','验证中：向已存会话发一次 hi，等上游真实返回…');
+const r=await jfetch('/v1/session/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'doubao'})});
+show('session-raw','HTTP '+r.status+'\n'+JSON.stringify(r.body,null,2));loadSession();loadHealth();}
+async function sendChat(){const model=document.getElementById('chat-model').value;
+const text=document.getElementById('chat-text').value.trim();const stream=document.getElementById('chat-stream').checked;
+if(!text){show('chat-out','请先填消息。');return;}show('chat-out','发送中…');
+try{const r=await fetch('/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json'},
+body:JSON.stringify({model:model,messages:[{role:'user',content:text}],stream:stream})});
+show('chat-out','HTTP '+r.status+'\n'+await r.text());}catch(e){show('chat-out','发送失败：'+e);}loadHealth();}
+async function loadLogs(){try{const r=await jfetch('/api/panel/logs');
+document.getElementById('logs-body').innerHTML=(r.body.logs||[]).map(l=>'<tr><td>'+l.ts+'</td><td>'+l.method+
+'</td><td><code>'+l.path+'</code></td><td class="'+(l.status>=400?'err':'ok')+'">'+l.status+'</td><td>'+l.ms+'ms</td></tr>').join('')
+||'<tr><td colspan="5">暂无日志</td></tr>';}catch(e){}}
+function loadAll(){loadHealth();loadModels();loadSession();}
+loadAll();
+</script></body></html>

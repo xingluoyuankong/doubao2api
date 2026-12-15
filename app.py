@@ -51,7 +51,26 @@ def _tool_env_int(name: str, default: int) -> int:
     except (TypeError, ValueError):
         return default
 
-app = FastAPI(title="doubao2api-unified", version="0.2.2-admin-auth")
+app = FastAPI(title="doubao2api-unified", version="0.4.0-panel")
+_STARTED_AT = time.time()
+from collections import deque
+_REQ_LOG = deque(maxlen=300)
+_STATS = {"requests": 0, "errors": 0, "chat_ok": 0, "chat_err": 0}
+
+
+@app.middleware("http")
+async def _request_log(request: Request, call_next):
+    t0 = time.time()
+    resp = await call_next(request)
+    ms = int((time.time() - t0) * 1000)
+    _STATS["requests"] += 1
+    if resp.status_code >= 400:
+        _STATS["errors"] += 1
+    if request.url.path == "/v1/chat/completions":
+        _STATS["chat_ok" if resp.status_code < 400 else "chat_err"] += 1
+    _REQ_LOG.append({"ts": time.strftime("%H:%M:%S"), "method": request.method,
+                     "path": request.url.path, "status": resp.status_code, "ms": ms})
+    return resp
 
 # In-memory expert-degradation flag (wang ExpertQuotaTracker, skeleton form).
 _EXPERT_DEGRADED = False
@@ -203,6 +222,27 @@ async def admin(request: Request):
             "models_routable": len(WEB_MODELS),
             "routing_verified_count": sum(1 for m in WEB_MODELS if m.get("verified_routing")),
             "note": "管理页：只返状态，不暴露凭证。verified_routing 全为 false，直到账号实测放行。"}
+
+
+@app.get("/api/panel/state")
+async def panel_state(request: Request):
+    err = _admin_error(request)
+    if err is not None:
+        return err
+    st = session_status()
+    return {"version": "0.4.0-panel", "uptime_s": int(time.time() - _STARTED_AT),
+            "logged_in": st["logged_in"], "verified": st["verified"],
+            "models_routable": len(WEB_MODELS),
+            "routing_verified_count": sum(1 for m in WEB_MODELS if m.get("verified_routing")),
+            "stats": dict(_STATS)}
+
+
+@app.get("/api/panel/logs")
+async def panel_logs(request: Request):
+    err = _admin_error(request)
+    if err is not None:
+        return err
+    return {"logs": list(reversed(_REQ_LOG))[:200]}
 
 
 @app.get("/v1/session/status")
